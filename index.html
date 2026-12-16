@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Standly Gecko — Soporte inteligente para muleta</title>
+  <meta name="description" content="Soporte de garra para muleta: sujeción segura, ajuste rápido y apoyo estable. Diseño funcional pensado para el día a día." />
+  <link rel="icon" type="image/png" href="./Logo_2.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- capas de fondo texturizadas (patrón blueprint) -->
+  <div class="bg-layer bg-black active" aria-hidden="true"></div>
+  <div class="bg-layer bg-accent" aria-hidden="true"></div>
+  <div class="bg-layer bg-white" aria-hidden="true"></div>
+
+  <!-- cursor custom -->
+  <div id="cursor" aria-hidden="true"><div class="cursor-inner"></div></div>
+
+  <!-- SPLASH / PRELOADER -->
+  <div class="splash" id="splash">
+    <div class="splash-noise"></div>
+    <div class="splash-brand">
+      <img src="./Logo_1_white.png" alt="Standly Gecko" class="splash-logo" />
+    </div>
+    <div class="loader" id="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-pct" id="loaderPct">0%</div>
+    </div>
+    <div class="splash-copy">
+      <div class="reveal-line"><span class="reveal-word">Más agarre.</span></div>
+      <div class="reveal-line"><span class="reveal-word">Más libertad.</span></div>
+      <div class="reveal-line accent"><span class="reveal-word">Standly Gecko.</span></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#inicio" aria-label="Standly Gecko inicio">
+        <img src="./Logo_1_white.png" alt="Standly Gecko" class="brand-logo brand-logo-full" />
+        <img src="./Logo_2_white.png" alt="" aria-hidden="true" class="brand-logo brand-logo-mark" />
+      </a>
+      <p class="payoff">Sujeta. Libera. Sigue.</p>
+      <nav class="main-nav" aria-label="Principal">
+        <a href="#producto" class="nav-link">Producto</a>
+        <a href="#especificaciones" class="nav-link">Specs</a>
+        <a href="#contacto" class="btn btn-outline btn-small">Contacto</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CANVAS 3D FIJO -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="webgl"></canvas>
+    <div class="canvas-vignette" aria-hidden="true"></div>
+    <div class="hotspot" id="hotspot">
+      <span class="hotspot-dot"></span>
+      <span class="hotspot-label">Ver detalles</span>
+    </div>
+  </div>
+
+  <main id="inicio">
+    <!-- HERO -->
+    <section class="hero section" id="hero">
+      <div class="hero-inner">
+        <p class="eyebrow hero-eyebrow">
+          <span class="eyebrow-line"></span>
+          <span>Soporte para muleta · v6</span>
+        </p>
+        <h1 class="hero-title">
+          <span class="hero-title-line"><span class="hero-title-word">STANDLY</span></span>
+          <span class="hero-title-line"><span class="hero-title-word stroke">GECKO.</span></span>
+        </h1>
+        <div class="hero-bottom">
+          <p class="hero-lead">
+            Un soporte que <strong>agarra, ajusta y sostiene</strong> para que la muleta trabaje contigo, no al revés.
+          </p>
+          <div class="hero-pills">
+            <span class="pill">Ajuste Ø22 mm</span>
+            <span class="pill">Giro 90°</span>
+            <span class="pill">3×3 ventosas</span>
+          </div>
+        </div>
+        <a class="scroll-hint" href="#producto" id="scrollHint">
+          <span class="scroll-hint-label">Desliza para descubrir</span>
+          <span class="scroll-hint-arrow" aria-hidden="true">
+            <svg width="16" height="24" viewBox="0 0 16 24" fill="none"><path d="M8 0v22m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+        </a>
+      </div>
+      <div class="hero-side-tag" aria-hidden="true">SG / 2026</div>
+    </section>
+
+    <!-- TRAMO DE SCROLL: ENSAMBLAJE / PRODUCTO -->
+    <section class="story section" id="producto">
+      <div class="story-pin">
+        <div class="story-grid">
+          <div class="story-left">
+            <p class="eyebrow"><span class="eyebrow-line"></span><span>El producto</span></p>
+            <h2 class="section-title">Diseñado para <span class="hl">acoplarse.</span><br/>Hecho para <span class="hl">aguantar.</span></h2>
+            <p class="section-lead">Un anillo partido que abraza el tubo de la muleta y una garra con placa de ventosas que sujeta objetos con estabilidad. Sin complicaciones.</p>
+          </div>
+          <div class="story-right">
+            <!-- espacio que deja respirar al modelo 3D -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES / PANEL CARDS -->
+    <section class="features section" id="detalles">
+      <div class="container">
+        <div class="features-head">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span>Detalles</span></p>
+          <h2 class="section-title">Cada pieza, <span class="hl">un propósito.</span></h2>
+        </div>
+        <div class="feature-list">
+          <article class="feature-card" data-feature="0">
+            <div class="feature-num">01</div>
+            <div class="feature-body">
+              <h3>Anillo partido</h3>
+              <p>Dos mitades que se cierran alrededor del tubo (Ø22 mm) con un enganche trasero tipo gancho. Montaje rápido, sin herramientas raras.</p>
+            </div>
+            <div class="feature-tag">Ajuste</div>
+          </article>
+          <article class="feature-card" data-feature="1">
+            <div class="feature-num">02</div>
+            <div class="feature-body">
+              <h3>Banda en C abierta</h3>
+              <p>Ranura de 42° y cierre con tornillo M5. Se adapta al tubo y fija la posición con firmeza.</p>
+            </div>
+            <div class="feature-tag">Fijación</div>
+          </article>
+          <article class="feature-card" data-feature="2">
+            <div class="feature-num">03</div>
+            <div class="feature-body">
+              <h3>Giro 90° con bloqueo</h3>
+              <p>La garra rota y se bloquea con tornillo M4 para colocar el apoyo en la orientación que necesites.</p>
+            </div>
+            <div class="feature-tag">Movimiento</div>
+          </article>
+          <article class="feature-card" data-feature="3">
+            <div class="feature-num">04</div>
+            <div class="feature-body">
+              <h3>Placa 3×3 ventosas</h3>
+              <p>Nueve puntos de apoyo con ventosas M4 para sujetar superficies lisas con estabilidad y sin dañar.</p>
+            </div>
+            <div class="feature-tag">Agarre</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANDA MANIFIESTO -->
+    <section class="manifesto" id="manifiesto">
+      <div class="manifesto-bg" aria-hidden="true">
+        <div class="manifesto-track">
+          <span>SUJETA · LIBERA · SIGUE · </span>
+          <span>SUJETA · LIBERA · SIGUE · </span>
+          <span>SUJETA · LIBERA · SIGUE · </span>
+          <span>SUJETA · LIBERA · SIGUE · </span>
+        </div>
+      </div>
+      <div class="container manifesto-inner">
+        <p class="manifesto-label">Manifiesto</p>
+        <h2 class="manifesto-title">Diseño pequeño.<br/><span class="hl">Impacto grande.</span></h2>
+      </div>
+    </section>
+
+    <!-- WHY / FOTO + COPY -->
+    <section class="why section" id="por-que">
+      <div class="container why-grid">
+        <div class="why-media">
+          <div class="why-photo">
+            <div class="why-photo-placeholder">
+              <svg viewBox="0 0 120 120" width="120" height="120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="46" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
+                <path d="M40 78l14-18 10 12 8-10 12 16H40z" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+                <circle cx="50" cy="48" r="5" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+              </svg>
+              <p>Añade aquí una foto del prototipo</p>
+              <span class="why-photo-note">/assets/foto-prototipo.jpg</span>
+            </div>
+            <div class="why-photo-badge">
+              <span class="badge-big">v6</span>
+              <span class="badge-small">prototipo</span>
+            </div>
+          </div>
+        </div>
+        <div class="why-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span>Por qué</span></p>
+          <h2 class="section-title">Pensada para <span class="hl">el uso real.</span></h2>
+          <p class="section-lead">Standly Gecko nace de una necesidad concreta: tener un punto de apoyo fiable sin modificar la muleta ni cargar con accesorios aparatosos.</p>
+          <ul class="check-list">
+            <li><span class="check" aria-hidden="true"></span><span>Se monta en un tubo estándar de Ø22 mm.</span></li>
+            <li><span class="check" aria-hidden="true"></span><span>Anillo partido: poner y quitar sin desmontar nada.</span></li>
+            <li><span class="check" aria-hidden="true"></span><span>Placa de ventosas reemplazables (tornillo M4).</span></li>
+            <li><span class="check" aria-hidden="true"></span><span>Geometría imprimible en 3D y fácil de iterar.</span></li>
+          </ul>
+          <a href="#contacto" class="btn btn-primary">Quiero saber más</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESPECIFICACIONES -->
+    <section class="specs section" id="especificaciones">
+      <div class="container">
+        <div class="specs-head">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span>Especificaciones</span></p>
+          <h2 class="section-title">Datos <span class="hl">técnicos.</span></h2>
+        </div>
+        <div class="specs-table-wrap">
+          <table class="specs-table">
+            <tbody>
+              <tr><th>Compatibilidad tubo</th><td>Ø 22 mm (muleta estándar)</td></tr>
+              <tr><th>Sistema de sujeción</th><td>Anillo partido en 2 mitades + enganche trasero</td></tr>
+              <tr><th>Cierre de banda</th><td>Banda en C, ranura 42°, tornillo M5</td></tr>
+              <tr><th>Rotación</th><td>90° con bloqueo por tornillo M4</td></tr>
+              <tr><th>Placa de apoyo</th><td>Matriz 3×3 ventosas, fijación M4</td></tr>
+              <tr><th>Material (prototipo)</th><td>Impresión 3D (PLA/PETG) + TPU (lámina interior 0,9 mm)</td></tr>
+              <tr><th>Versión</th><td>v6 — anillo partido con enganche trasero</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="specs-note">* Prototipo en desarrollo. Las medidas y materiales pueden ajustarse en iteraciones posteriores.</p>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta section" id="cta">
+      <div class="cta-inner container">
+        <p class="eyebrow eyebrow-center"><span class="eyebrow-line"></span><span>El siguiente paso</span><span class="eyebrow-line"></span></p>
+        <h2 class="cta-title">Una solución simple<br/>para un problema real.</h2>
+        <p class="cta-lead">Estamos iterando el prototipo. Si quieres probarlo, colaborar o saber más del proyecto, escríbenos.</p>
+        <a href="#contacto" class="btn btn-primary btn-big">Hablemos</a>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="contact section" id="contacto">
+      <div class="container contact-grid">
+        <div class="contact-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span>Contacto</span></p>
+          <h2 class="section-title">Llevemos la idea <span class="hl">al mundo real.</span></h2>
+          <p class="section-lead">Cuéntanos qué necesitas: feedback, colaboración o una demo del prototipo.</p>
+          <div class="contact-meta">
+            <div class="meta-item">
+              <span class="meta-label">Proyecto</span>
+              <span class="meta-value">Standly Gecko</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Estado</span>
+              <span class="meta-value">Prototipo v6</span>
+            </div>
+          </div>
+        </div>
+        <form class="contact-form" id="contactForm" onsubmit="return false;">
+          <label class="field">
+            <span>Nombre</span>
+            <input type="text" name="name" placeholder="Tu nombre" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" placeholder="tu@email.com" autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>Mensaje</span>
+            <textarea name="message" rows="4" placeholder="Cuéntame sobre tu caso..."></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">
+            <span class="btn-text">Enviar mensaje</span>
+          </button>
+          <p class="form-note" id="formNote" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./Logo_1_white.png" alt="Standly Gecko" class="footer-logo" />
+        <p>Soporte inteligente para muleta.</p>
+      </div>
+      <div class="footer-right">
+        <p>© 2026 Standly — Standly Gecko · Prototipo v6</p>
+        <a href="#inicio" class="back-top">Volver arriba ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
