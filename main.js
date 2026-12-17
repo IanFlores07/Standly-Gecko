@@ -33,12 +33,30 @@ const cursorInner = cursor?.querySelector('.cursor-inner');
 /* -----------------------------
    RENDERER / SCENE / CAMERA
 ----------------------------- */
-const renderer = new THREE.WebGLRenderer({
-  canvas,
-  antialias: true,
-  alpha: true,
-  powerPreference: 'high-performance'
-});
+let renderer = null;
+let webglOk = false;
+try {
+  const test = document.createElement('canvas');
+  const gl = test.getContext('webgl2') || test.getContext('webgl') || test.getContext('experimental-webgl');
+  if (gl) {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: false
+    });
+    webglOk = !!renderer && !!renderer.getContext();
+  }
+} catch (e) {
+  console.warn('[standly-gecko] WebGL no disponible, se muestra la web sin 3D.', e);
+  webglOk = false;
+  renderer = null;
+}
+
+let scene=null,camera=null,pmrem=null,root=null,modelGroup=null,camTarget=null,pose={camX:0,camY:0.12,camZ:2.2,lookX:0,lookY:-0.02,lookZ:0,rotY:-0.25,rotX:0.05};
+let action=null,mixer=null,clipDuration=1,model=null;
+if (webglOk) {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -46,11 +64,11 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 renderer.useLegacyLights = false;
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.01, 100);
+scene = new THREE.Scene();
+camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.01, 100);
 camera.position.set(0.6, 0.35, 2.2);
 
-const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
 const ambient = new THREE.AmbientLight(0xffffff, 0.55);
@@ -69,15 +87,15 @@ rimLight.position.set(-2, 2.5, -2);
 scene.add(rimLight);
 
 /* Grupo raíz para encuadrar el modelo */
-const root = new THREE.Group();
+root = new THREE.Group();
 scene.add(root);
 
-const modelGroup = new THREE.Group();
+modelGroup = new THREE.Group();
 root.add(modelGroup);
 
 // estado de cámara/pose animable (prototipo centrado)
-const camTarget = new THREE.Vector3(0, 0, 0);
-const pose = {
+camTarget = new THREE.Vector3(0, 0, 0);
+pose = {
   camX: 0.0, camY: 0.12, camZ: 2.2,
   lookX: 0.0, lookY: -0.02, lookZ: 0,
   rotY: -0.25,
@@ -87,10 +105,6 @@ const pose = {
 /* -----------------------------
    LOAD MODEL
 ----------------------------- */
-let mixer = null;
-let action = null;
-let clipDuration = 0;
-let model = null;
 
 const manager = new THREE.LoadingManager();
 manager.onProgress = (_url, loaded, total) => {
@@ -371,6 +385,25 @@ function initScrollAnimations() {
   });
 }
 
+} else {
+  // Fallback: sin WebGL/aceleración gráfica, mostrar la web sin 3D
+  console.warn('[standly-gecko] WebGL no disponible: mostrando versión sin 3D.');
+  const splashEl = document.getElementById('splash');
+  const loaderPctEl = document.getElementById('loaderPct');
+  if (loaderPctEl) loaderPctEl.textContent = '100%';
+  if (splashEl) splashEl.style.display = 'none';
+  document.body.classList.remove('loading');
+  // mostrar contenido hero sin animación 3D
+  document.querySelectorAll('.hero-title-word, .reveal-word').forEach(el => { el.style.transform = 'none'; el.style.opacity = '1'; });
+  document.querySelectorAll('.hero-eyebrow, .hero-lead, .hero-pills, .scroll-hint').forEach(el => { el.style.opacity = '1'; el.style.transform = 'none'; });
+  // reveals básicos al hacer scroll
+  const revealEls = ['.story-left .eyebrow', '.story-left .section-title', '.story-left .section-lead','.features-head', '.feature-card','.why-media', '.why-copy .eyebrow', '.why-copy .section-title', '.why-copy .section-lead', '.check-list li', '.why-copy .btn','.specs-head', '.specs-table tr', '.specs-note','.cta .eyebrow', '.cta-title', '.cta-lead', '.cta .btn','.contact-copy .eyebrow', '.contact-copy .section-title', '.contact-copy .section-lead', '.contact-meta', '.contact-form','.manifesto-title, .manifesto-label'];
+  const io = ('IntersectionObserver' in window) ? new IntersectionObserver((entries)=>{entries.forEach(en=>{if(en.isIntersecting){en.target.style.opacity='1'; en.target.style.transform='none'; io.unobserve(en.target);}})},{threshold:0.12}) : null;
+  revealEls.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{el.style.opacity='0'; el.style.transform='translateY(16px)'; el.style.transition='opacity .6s ease, transform .6s ease'; if(io) io.observe(el); else {el.style.opacity='1'; el.style.transform='none';}}));
+  const headerEl = document.getElementById('siteHeader');
+  window.addEventListener('scroll', ()=>{ if(headerEl) headerEl.classList.toggle('scrolled', window.scrollY>10); }, {passive:true});
+}
+
 /* -----------------------------
    HOTSPOT: scroll a detalles
 ----------------------------- */
@@ -432,6 +465,7 @@ form?.addEventListener('submit', (e) => {
    RENDER LOOP
 ----------------------------- */
 function onResize() {
+  if (!webglOk || !renderer || !camera) return;
   const w = window.innerWidth;
   const h = window.innerHeight;
   camera.aspect = w / h;
