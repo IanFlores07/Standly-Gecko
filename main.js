@@ -480,6 +480,7 @@ onResize();
 
 const clock = new THREE.Clock();
 function animate() {
+  if (!webglOk || !renderer || !camera || !scene) return;
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
   const t = clock.getElapsedTime();
@@ -506,4 +507,4 @@ function animate() {
 
   renderer.render(scene, camera);
 }
-animate();
+if (webglOk) animate();
