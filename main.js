@@ -75,13 +75,13 @@ scene.add(root);
 const modelGroup = new THREE.Group();
 root.add(modelGroup);
 
-// estado de cámara/pose animable
+// estado de cámara/pose animable (prototipo centrado)
 const camTarget = new THREE.Vector3(0, 0, 0);
 const pose = {
-  camX: 0.7, camY: 0.35, camZ: 2.1,
-  lookX: 0, lookY: 0.0, lookZ: 0,
-  rotY: -0.5,
-  rotX: 0.08
+  camX: 0.0, camY: 0.12, camZ: 2.2,
+  lookX: 0.0, lookY: -0.02, lookZ: 0,
+  rotY: -0.25,
+  rotX: 0.05
 };
 
 /* -----------------------------
@@ -130,8 +130,8 @@ function frameModel(object) {
   box2.getCenter(center2);
   object.position.sub(center2);
 
-  // ajuste vertical fino
-  object.position.y += 0.05;
+  // ajuste vertical fino (prototipo centrado)
+  object.position.y += 0.02;
 }
 
 function setupAnimation(gltf) {
@@ -139,9 +139,12 @@ function setupAnimation(gltf) {
   const clip = gltf.animations.find(c => c.name === CLIP_NAME) || gltf.animations[0];
   mixer = new THREE.AnimationMixer(gltf.scene);
   action = mixer.clipAction(clip);
-  action.play();
-  action.paused = true;
+  action.setLoop(THREE.LoopRepeat, Infinity);
+  action.clampWhenFinished = false;
+  action.paused = false;
+  action.enabled = true;
   action.time = 0;
+  action.play();
   clipDuration = clip.duration || 1;
   console.info('[standly-gecko] clip:', clip.name, 'duration:', clipDuration.toFixed(2) + 's');
 }
@@ -250,60 +253,53 @@ function startExperience(fallback = false) {
    SCROLL ANIMATIONS
 ----------------------------- */
 function initScrollAnimations() {
-  // Scrub de la animación del GLB a lo largo de la sección "story"
-  const story = document.getElementById('producto');
+  // Animación del GLB: reproducción continua en bucle
   if (action && !state.reduced) {
-    ScrollTrigger.create({
-      trigger: story,
-      start: 'top bottom',
-      end: 'bottom bottom',
-      scrub: 1,
-      onUpdate: (self) => {
-        state.modelProgress = self.progress;
-        action.time = state.modelProgress * clipDuration;
-        mixer && mixer.update(0);
-      }
-    });
+    action.setLoop(THREE.LoopRepeat, Infinity);
+    action.clampWhenFinished = false;
+    action.paused = false;
+    action.play();
   } else if (action) {
-    // reduced motion: mostrar pose media
+    // reduced motion: mostrar pose media estática
+    action.paused = true;
     action.time = 0.45 * clipDuration;
     mixer && mixer.update(0);
   }
 
-  // Pose/cámara por tramos (blueprint: cámara y modelo reaccionan al scroll)
+  // Pose/cámara por tramos: movimientos suaves, modelo visible a la derecha
   if (!state.reduced) {
-    // hero -> story: acerca y gira
+    // hero -> story: ligero acercamiento (centrado)
     gsap.timeline({
       scrollTrigger: {
         trigger: '#producto',
         start: 'top 85%',
-        end: 'center center',
-        scrub: 1
+        end: 'top 10%',
+        scrub: 1.5
       }
     })
-    .to(pose, { camX: 0.25, camY: 0.22, camZ: 1.65, lookY: 0.0, rotY: 0.35, rotX: 0.05, ease: 'none' }, 0);
+    .to(pose, { camX: 0.0, camY: 0.14, camZ: 2.0, lookX: 0.0, lookY: -0.02, rotY: 0.25, rotX: 0.05, ease: 'none' }, 0);
 
-    // story -> features: ligero cambio de ángulo
+    // story -> features: giro suave para mostrar detalle (centrado)
     gsap.timeline({
       scrollTrigger: {
         trigger: '#detalles',
-        start: 'top 80%',
-        end: 'top 20%',
-        scrub: 1
+        start: 'top 85%',
+        end: 'top 15%',
+        scrub: 1.5
       }
     })
-    .to(pose, { camX: -0.25, camY: 0.28, camZ: 1.8, rotY: 1.2, rotX: 0.1, ease: 'none' }, 0);
+    .to(pose, { camX: 0.0, camY: 0.16, camZ: 2.05, lookX: 0.0, lookY: -0.01, rotY: 0.9, rotX: 0.04, ease: 'none' }, 0);
 
-    // CTA: alejar para composición limpia
+    // CTA: encuadre limpio centrado
     gsap.timeline({
       scrollTrigger: {
         trigger: '#cta',
         start: 'top 80%',
         end: 'center center',
-        scrub: 1
+        scrub: 1.5
       }
     })
-    .to(pose, { camX: 0.0, camY: 0.2, camZ: 2.3, rotY: Math.PI * 1.2, rotX: 0.05, ease: 'none' }, 0);
+    .to(pose, { camX: 0.0, camY: 0.14, camZ: 2.25, lookX: 0.0, lookY: 0.0, rotY: 1.3, rotX: 0.03, ease: 'none' }, 0);
   }
 
   // apariciones de secciones
@@ -455,6 +451,7 @@ onResize();
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.05);
   const t = clock.getElapsedTime();
 
   // suavizado de cámara/pose
@@ -472,8 +469,10 @@ function animate() {
   modelGroup.rotation.x += ((pose.rotX) - modelGroup.rotation.x) * 0.04;
   modelGroup.position.y = Math.sin(t * 0.8) * 0.01;
 
-  // si no hay scroll controlando el mixer, mantenerlo estable
-  if (mixer && !ScrollTrigger.getAll().length) mixer.update(0);
+  // animación continua
+  if (mixer && !state.reduced) {
+    mixer.update(delta);
+  }
 
   renderer.render(scene, camera);
 }
