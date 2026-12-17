@@ -36,18 +36,14 @@ const cursorInner = cursor?.querySelector('.cursor-inner');
 let renderer = null;
 let webglOk = false;
 try {
-  const test = document.createElement('canvas');
-  const gl = test.getContext('webgl2') || test.getContext('webgl') || test.getContext('experimental-webgl');
-  if (gl) {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-      failIfMajorPerformanceCaveat: false
-    });
-    webglOk = !!renderer && !!renderer.getContext();
-  }
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: false
+  });
+  webglOk = !!(renderer && renderer.getContext());
 } catch (e) {
   console.warn('[standly-gecko] WebGL no disponible, se muestra la web sin 3D.', e);
   webglOk = false;
