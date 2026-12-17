@@ -89,11 +89,11 @@ scene.add(root);
 modelGroup = new THREE.Group();
 root.add(modelGroup);
 
-// estado de cámara/pose animable (prototipo centrado)
+// estado de cámara/pose animable (prototipo visible)
 camTarget = new THREE.Vector3(0, 0, 0);
 pose = {
-  camX: 0.0, camY: 0.12, camZ: 2.2,
-  lookX: 0.0, lookY: -0.02, lookZ: 0,
+  camX: 0.0, camY: 0.10, camZ: 1.9,
+  lookX: 0.18, lookY: -0.02, lookZ: 0,
   rotY: -0.25,
   rotX: 0.05
 };
@@ -287,7 +287,7 @@ function initScrollAnimations() {
         scrub: 1.5
       }
     })
-    .to(pose, { camX: 0.0, camY: 0.14, camZ: 2.0, lookX: 0.0, lookY: -0.02, rotY: 0.25, rotX: 0.05, ease: 'none' }, 0);
+    .to(pose, { camX: 0.0, camY: 0.12, camZ: 1.85, lookX: 0.15, lookY: -0.02, rotY: 0.25, rotX: 0.05, ease: 'none' }, 0);
 
     // story -> features: giro suave para mostrar detalle (centrado)
     gsap.timeline({
@@ -298,7 +298,7 @@ function initScrollAnimations() {
         scrub: 1.5
       }
     })
-    .to(pose, { camX: 0.0, camY: 0.16, camZ: 2.05, lookX: 0.0, lookY: -0.01, rotY: 0.9, rotX: 0.04, ease: 'none' }, 0);
+    .to(pose, { camX: 0.0, camY: 0.14, camZ: 1.95, lookX: 0.10, lookY: -0.01, rotY: 0.9, rotX: 0.04, ease: 'none' }, 0);
 
     // CTA: encuadre limpio centrado
     gsap.timeline({
@@ -309,7 +309,7 @@ function initScrollAnimations() {
         scrub: 1.5
       }
     })
-    .to(pose, { camX: 0.0, camY: 0.14, camZ: 2.25, lookX: 0.0, lookY: 0.0, rotY: 1.3, rotX: 0.03, ease: 'none' }, 0);
+    .to(pose, { camX: 0.0, camY: 0.12, camZ: 2.1, lookX: 0.05, lookY: 0.0, rotY: 1.3, rotX: 0.03, ease: 'none' }, 0);
   }
 
   // apariciones de secciones
