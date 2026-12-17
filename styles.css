@@ -654,6 +654,17 @@ body::before {
   border: 1px solid var(--line);
   overflow: hidden;
 }
+.why-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8%;
+  background:
+    linear-gradient(135deg, rgba(237,28,36,.08), transparent 55%),
+    radial-gradient(ellipse at 60% 50%, #2b302d, #1c1f1d 75%);
+}
 .why-photo-placeholder {
   position: absolute;
   inset: 0;
