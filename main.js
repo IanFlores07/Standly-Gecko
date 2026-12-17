@@ -36,16 +36,23 @@ const cursorInner = cursor?.querySelector('.cursor-inner');
 let renderer = null;
 let webglOk = false;
 try {
-  renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    powerPreference: 'high-performance',
-    failIfMajorPerformanceCaveat: false
-  });
-  webglOk = !!(renderer && renderer.getContext());
+  const testCanvas = document.createElement('canvas');
+  const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl');
+  if (gl) {
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: false
+    });
+    webglOk = !!(renderer && renderer.getContext());
+  } else {
+    webglOk = false;
+  }
 } catch (e) {
-  console.warn('[standly-gecko] WebGL no disponible, se muestra la web sin 3D.', e);
   webglOk = false;
   renderer = null;
 }
@@ -383,7 +390,7 @@ function initScrollAnimations() {
 
 } else {
   // Fallback: sin WebGL/aceleración gráfica, mostrar la web sin 3D
-  console.warn('[standly-gecko] WebGL no disponible: mostrando versión sin 3D.');
+  console.info('[standly-gecko] WebGL no disponible: mostrando versión sin 3D.');
   const splashEl = document.getElementById('splash');
   const loaderPctEl = document.getElementById('loaderPct');
   if (loaderPctEl) loaderPctEl.textContent = '100%';
